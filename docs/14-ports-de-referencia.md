@@ -10,7 +10,7 @@ Como ler cada técnica:
 
 Além disso, cada técnica diz se **roda neste port** e se o ganho dela foi **medido isolado**. Uma técnica pode estar em uso sem número próprio, porque entrou junto com outras mudanças.
 
-Ganho de outro jogo não se transfere: serve para escolher o que testar primeiro, não para prometer resultado. A última passada no catálogo foi em 25/11/2026.
+Ganho de outro jogo não se transfere: serve para escolher o que testar primeiro, não para prometer resultado. A última passada no catálogo foi em 03/12/2026.
 
 ## Recompilação de jogos de 3DS (o mesmo runtime deste guia)
 
@@ -115,6 +115,36 @@ maioria usa o reNut, renderer em nível de Direct3D do masterspike52, no deko3d.
 ### mesa-switch (danfromtico)
 
 [danfromtico/mesa-switch](https://github.com/danfromtico/mesa-switch). Mesa com NVK para o Switch. É referência para quem fica no Vulkan; para um port em deko3d não traz técnica de desempenho.
+
+## Recompilação de jogos de Switch para outras plataformas
+
+### Peanuts Native (igawa6), lido em 03/12/2026
+
+[igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (663e598b). Roda jogos de Switch 1 no Android
+(foco no AYN Thor, de duas telas). Na segunda tela mostra um "companion" que lê o estado do jogo ao vivo: mapa,
+grupo e itens. São 153 jogos na 0.1.11, com 2 mil estrelas e 231 forks em três semanas. A linhagem é
+[nxnative](https://github.com/seedds/nxnative) (Mac/iOS) → Banana Native (moceure, Switch 2, git.eden-emu.dev)
+→ Peanuts, que se separou do Banana em 02/12.
+
+O modelo é o do Wine, não o de um emulador. O código ARM64 do jogo roda direto na CPU do celular e só é reescrito
+onde o host exige (`dm/tools/patch_nso.py`). O host responde às SVCs do Horizon e aos serviços do SDK (`nn::`). O
+NVN vira Vulkan (`dm/gfx/vk_android`), e os shaders são traduzidos para SPIR-V antes do jogo rodar.
+
+- **Aproveitável (todas as técnicas sem número):**
+  - **Endereço por build ID e cortes casados por função.** Todo endereço fixo fica preso ao build ID do NSO.
+    Numa atualização, `nso_fnmap.py` carrega os endereços por assinatura de função, e eles são conferidos na
+    desmontagem. Nunca roda endereço fixo num build onde ele não foi achado. Serve para as versões 1.0.x do OoT3D.
+  - **"Smoother next start".** Grava os pipelines que as partidas usaram e cria esses primeiro, antes do jogo abrir
+    (`vka_pso.c`). É a mesma ideia do nosso pack de shaders montado a partir dos logs.
+  - **Áudio no ritmo do jogo.** O mixer avança pelos quadros que o jogo de fato entregou
+    (`dm/peanuts/peanuts_audiosync.c`), sem relógio fixo.
+  - **Overlay com gráfico de frame time, 1% low e temperatura.** É a métrica que este guia já usa.
+  - **Índice de sintomas.** `docs/agents/symptoms.md` leva da linha do log à entrada de `docs/reference`
+    (sintoma, causa, correção e jogos onde apareceu).
+- **Não copiar:**
+  - o caminho NVN → Vulkan num port que já roda no deko3d;
+  - o código sem conferir a licença. O LICENSE é MIT (seedds, do nxnative), mas o README do Peanuts diz
+    GPL-3.0-or-later.
 
 ## Como manter este catálogo
 
