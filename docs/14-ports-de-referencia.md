@@ -21,6 +21,16 @@ Ganho de outro jogo não se transfere: serve para escolher o que testar primeiro
 - **Aproveitável:** o lado do renderer das correções de jogo. Superfícies produzidas pela GPU e lidas como textura (bloom em ping-pong); UI estendida para 16:9 com o clip Y comprimido; catálogo de warp por área para o tour automático.
 - **Não copiar:** a free list do heap no host. Entrou num commit e foi revertida pelos próprios autores.
 
+### ctr-recomp (Producdevity), lido em 04/12/2026
+
+[Producdevity/ctr-recomp](https://github.com/Producdevity/ctr-recomp) (2bc3c958, GPL-3.0). Recompilação AOT de 3DS
+para o Azahar, testada no MK7. A fonte diz que fica empatada com o dynarmic.
+
+- **Aproveitável (só a ideia, pela licença):** uma checagem de página só para os acessos com a mesma base no bloco
+  (`runtime/ctr_ops.h`); registradores em variáveis locais com flush só dos sujos; caminho lento com
+  `preserve_most`, que só existe no Clang. Número da fonte: módulo 101,6 → 74,2 MB; com PGO, 4,8% menos CPU no
+  módulo. Num port com fastmem a checagem agrupada perde quase todo o sentido.
+
 ### MM3D-PC (Volpe34)
 
 [Volpe34/MM3D-PC](https://github.com/Volpe34/MM3D-PC). Majora's Mask 3D no mesmo runtime, só para PC.
@@ -43,6 +53,11 @@ Ganho de outro jogo não se transfere: serve para escolher o que testar primeiro
 - **Janela fastmem:** reserva plana do espaço do guest. Os acessos inline leem uma tabela de flags por página e vão direto à janela, sem percorrer a tabela de páginas. Estimativa da fonte: 7–10 %, "2–3 ms de 25–30 ms" por passo. Roda neste port; ganho isolado não medido.
 - **Caminhos rápidos da thread do jogo:** despacho da lista PICA por tabela; snapshots de vértice e de textura com caminho de acerto; captura só do que mudou; LRU em O(1) no cache de geometria. Roda neste port, medido aqui: desligar essas chaves piorou o pico do guest numa área pesada de 14,9 para 19,4 ms.
 - **Read-back com fence:** a cópia de textura que o jogo lê de volta vira fence + leitura adiada, no lugar da espera síncrona. Número da fonte, só nas cenas que leem de volta: 38,5 ms por cópia e 15 fps.
+- **Novos em 30/11/2026 (english 54ef853c, lido em 04/12):**
+  - **Arena de textura** (e5ae18ae): imagens de até 4 MiB em blocos `GpuCached|Image` de 16 MiB, no lugar de um `dkMemBlockCreate` por textura. Número da fonte: ~0,9 ms por criação, 54 blocos = 46 ms numa entrada de área.
+  - **Pré-decodificação que esquece o despejado** (e5ae18ae, 7e0d1c56): textura despejada e desenhada de novo volta a ser decodificada antes, fora da render thread. Número da fonte: ~6 ms por textura.
+  - **Save fora da thread do guest** (e054eb71). Número da fonte: quadros de 73–106 ms quando o jogo salvava.
+  - **Diagnóstico de travadas** (f548fec1): linha `host stall` acima de 20 ms e amostra de PC/LR em `logs/stalls.txt` quando a thread fica 150 ms parada.
 - **Não copiar:** o modo de desempenho por clkrst. Mexer no clock dentro do app briga com o sys-clk.
 
 ### mm3d-dekui, mm3dr e mm3d-practice-tools
@@ -72,6 +87,7 @@ Ganho de outro jogo não se transfere: serve para escolher o que testar primeiro
 - **Wake "quieto":** só sinalizar se o outro lado anunciou que vai dormir, porque no libnx todo notify vira `svcSignalProcessWideKey`. Sem número.
 - **Amostrador de PC de ~1 ms** (`svcSetThreadActivity` + `svcGetThreadContext3`): mostrou que a thread principal deles passava ≈ 50 % do tempo esperando. Confira a espera antes de otimizar a CPU.
 - **PGO:** as mesmas duas flags do nfsmw-nx.
+- **Lição de PGO (v1.1.4–v1.1.6, e3a88dbe, lida em 04/12):** o PGO dobra ou inlina funções que são alvo de hook de mod; elas passaram a levar `DUSK_NOINLINE`.
 - **Não copiar:** o "GPU Boost" (`apmSetPerformanceConfiguration`). A própria fonte diz que ele põe a CPU em 1020 MHz.
 
 ### SwitchWaker e SwitchWakerHD (centollOS)
@@ -108,13 +124,17 @@ maioria usa o reNut, renderer em nível de Direct3D do masterspike52, no deko3d.
   - **Hash escalonado de textura linear estável.** A render thread caiu de 6,4 para 2,8 ms.
   - **Entrada tardia pela folga do limitador.** O atraso caiu de 34 para 31 ms.
   - **Instalador no navegador.** Gera os shaders a partir do jogo do jogador.
+  - **Mgrr-nx** ([Spawnn-7/Mgrr-nx](https://github.com/Spawnn-7/Mgrr-nx), 72374152, lido em 04/12): o FPCR só é
+    escrito quando o valor muda (`sdk/include/rex/ppc/context.h:188-190`); `-mearly-ra=none` e `-fipa-pta` no código
+    recompilado (`app/CMakeLists.txt:254,265`). Sem número.
+  - **Gears-NX** (StevensND/Gears-NX, 28/11): LTO, PGO e as funções mais quentes reescritas em código nativo. Não lido a fundo.
 - **Não copiar:**
   - o reNut em si num jogo que não é de Direct3D;
   - o código GPL-3.0 num projeto de outra licença: leve a ideia, com crédito.
 
 ### mesa-switch (danfromtico)
 
-[danfromtico/mesa-switch](https://github.com/danfromtico/mesa-switch). Mesa com NVK para o Switch. É referência para quem fica no Vulkan; para um port em deko3d não traz técnica de desempenho.
+[danfromtico/mesa-switch](https://github.com/danfromtico/mesa-switch). Mesa com NVK para o Switch. É referência para quem fica no Vulkan; para um port em deko3d não traz técnica de desempenho. Lição (7b1eb231): o período do timestamp da GPU do TX1 é 625/384 ns por tique.
 
 ## Recompilação de jogos de Switch para outras plataformas
 
