@@ -67,6 +67,15 @@ para o Azahar, testada no MK7. A fonte diz que fica empatada com o dynarmic.
 - **Aproveitável:** a interface em 16:9 do dekui. Os headers do mm3dr dão os offsets das estruturas do jogo, e o warp do practice tools serviu de base para o tour automático por área (capítulo 8).
 - **Desempenho:** nada. Nenhum dos três corta trabalho do jogo.
 
+### majora-nx (azselim), lido em 07/12/2026
+
+[azselim/majora-nx](https://github.com/azselim/majora-nx) (0.1.0, push de 30/11/2026). Majora's Mask 3D no Switch
+**emulado**: é o DekUI sobre o Dekopon, port de Switch do Azahar. Não é port nativo.
+
+- **Desempenho:** 30 fps por padrão. Cenas cheias ainda caem. Com a interpolação 60 fps por CPU, os shaders de
+  hardware desligam e o jogo cai a ~8 fps. Número da fonte, no KNOWN_ISSUES.
+- **Aproveitável:** nada além do DekUI, que já está acima.
+
 ## Ports de Switch de outros jogos
 
 ### nfsmw-nx (StevensND)
