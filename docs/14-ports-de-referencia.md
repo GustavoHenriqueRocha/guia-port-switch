@@ -52,6 +52,10 @@ para o Azahar, testada no MK7. A fonte diz que fica empatada com o dynarmic.
 
 - **Janela fastmem:** reserva plana do espaço do guest. Os acessos inline leem uma tabela de flags por página e vão direto à janela, sem percorrer a tabela de páginas. Estimativa da fonte: 7–10 %, "2–3 ms de 25–30 ms" por passo. Roda neste port; ganho isolado não medido.
 - **Caminhos rápidos da thread do jogo:** despacho da lista PICA por tabela; snapshots de vértice e de textura com caminho de acerto; captura só do que mudou; LRU em O(1) no cache de geometria. Roda neste port, medido aqui: desligar essas chaves piorou o pico do guest numa área pesada de 14,9 para 19,4 ms.
+- **Uma amostra por linha apresentada** (`config/deko3d_line_samples`, 0604d730): o alvo da tela de cima fica com metade
+  da largura (720x1280 em vez de 1440x1280 a 3x) e a transferência não tira mais a média do par de colunas. É a maior
+  diferença de GPU entre o OoT3D (ligado) e o MM3D (sem, 1536x1280): 2,1x pixels. Lição de 08/12: ao comparar dois
+  títulos, compare o tamanho do alvo e os arquivos de `config/`, não só a escala.
 - **Read-back com fence:** a cópia de textura que o jogo lê de volta vira fence + leitura adiada, no lugar da espera síncrona. Número da fonte, só nas cenas que leem de volta: 38,5 ms por cópia e 15 fps.
 - **Novos em 30/11/2026 (english 54ef853c, lido em 04/12):**
   - **Arena de textura** (e5ae18ae): imagens de até 4 MiB em blocos `GpuCached|Image` de 16 MiB, no lugar de um `dkMemBlockCreate` por textura. Número da fonte: ~0,9 ms por criação, 54 blocos = 46 ms numa entrada de área.
