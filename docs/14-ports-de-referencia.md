@@ -70,6 +70,7 @@ para o Azahar, testada no MK7. A fonte diz que fica empatada com o dynarmic.
 
 - **Aproveitável:** a interface em 16:9 do dekui. Os headers do mm3dr dão os offsets das estruturas do jogo, e o warp do practice tools serviu de base para o tour automático por área (capítulo 8).
 - **Desempenho:** nada. Nenhum dos três corta trabalho do jogo.
+- **Interpolação a 60 (dekui):** 25 casos de partícula com vértices da CPU tratados um a um (gelo, água, respingo, fogo…). No MM3D-Switch a mesma classe de defeito (névoa em retângulos, UV de atlas interpolado) saiu com uma regra genérica: shader sem coordenadas de textura conhecidas segura os vértices do quadro atual no intermediário (08/12/2026; TriAevum `docs/GUIA_PORT_3DS_SWITCH.md` §4.5).
 
 ### majora-nx (azselim), lido em 07/12/2026
 
