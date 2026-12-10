@@ -180,6 +180,30 @@ NVN vira Vulkan (`dm/gfx/vk_android`), e os shaders são traduzidos para SPIR-V 
   - o código sem conferir a licença. O LICENSE é MIT (seedds, do nxnative), mas o README do Peanuts diz
     GPL-3.0-or-later.
 
+### Longshot 4.0 (Team MagicBean, OoT do Switch 2 no PC), lido em 10/12/2026
+
+Recompilação estática do remake de Ocarina of Time do Switch 2 para Windows e Linux x86-64 (GPL-3.0-or-later). É a
+continuação do Hookshot, e o repositório oficial fica no Forgejo da MagicBean, com espelhos no GitHub
+([Recomper/Longshot](https://github.com/Recomper/Longshot)). Segundo a
+[notícia da 4.0](https://scenegaming.com/en/news/longshot-4-0-reescribe-en-rust-el-zelda-de-switch-2-para-pc)
+(06/12), o launcher, o builder e o "lado do jogo" foram reescritos em Rust.
+
+- **Números da notícia, comparação do próprio projeto:**
+  - build do zero 3,5x mais rápido; rebuild depois de mudança pequena em 5–10 s;
+  - saída do build de 26 GB para 1,6 GB, porque o jogo lê os dados direto do arquivo original;
+  - RTX 3090 a 1080p: de 108 para 127 fps (3.2.0 contra nightly 4.0); Steam Deck: de 32 para 37 fps;
+  - até 2,7 GB a menos de VRAM.
+- **O que não está escrito:**
+  - o motivo da reescrita, quanto tempo ela levou e o que ficou em C/C++;
+  - o `docs/development.md` do espelho (talvez anterior à 4.0) descreve outra coisa: código do jogo levantado
+    para C, runtime Horizon em C, Vulkan em C++, lifter em Python e builder em .NET 8;
+  - nenhum alvo de console ou homebrew;
+  - ninguém mostrou que o ganho veio da linguagem: o de disco vem de ler o arquivo original.
+- **Aproveitável:** ler os dados direto do dump, sem pasta extraída; medir o rebuild incremental como meta de
+  número (o MM3D relinkou em 32 s em 09/12).
+- **Não copiar:** a reescrita em si. No Switch, Rust é alvo tier 3, e o deko3d e a libnx não têm bindings
+  mantidos; o ganho medido não separa linguagem de arquitetura.
+
 ## Como manter este catálogo
 
 - Port lido entra aqui, com o commit consultado e a data. A técnica entra com o selo de número; o que não vale copiar entra com o motivo.
