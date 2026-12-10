@@ -199,6 +199,17 @@ continuação do Hookshot, e o repositório oficial fica no Forgejo da MagicBean
     para C, runtime Horizon em C, Vulkan em C++, lifter em Python e builder em .NET 8;
   - nenhum alvo de console ou homebrew;
   - ninguém mostrou que o ganho veio da linguagem: o de disco vem de ler o arquivo original.
+- **De onde veio o fps (lido em 10/12 no [anúncio](https://longshot.magicbean.dev/news/longshot-4-0-0/) e nas
+  [notas da v4.0.0](https://git.magicbean.dev/MagicBeanDev/Longshot/releases/tag/v4.0.0)):**
+  - nenhuma fonte liga o 108 → 127 (1% low 81 → 105), o 32 → 37 ou os 2,7 GB ao Rust; a base é a 3.2.0 contra um
+    nightly da 4.0, sem limite de fps, mediana das rodadas;
+  - o anúncio só diz que o Rust "runs better" e que o lado do jogo "uses less memory", sem número;
+  - as notas listam mudanças de renderer. Ao pé da letra: vídeo decodificado num worker (#2913), SPIR-V
+    compactado (#2778) e 2772 pipelines a mais preparados antes do título;
+  - números sem texto literal conferido (a página longa foi resumida): depth/stencil com fast Z-clear de +3,8 a
+    6,2% de fps, upscaler mais leve de +4,5 a 6,3%, targets SDR de 32 bits de +2,0 a 2,5%, oclusão por
+    software (AVX2), thread de render fixa num núcleo; na VRAM, imagens do FSR alocadas uma vez, eviction
+    SIEVE e pools por tamanho.
 - **Aproveitável:** ler os dados direto do dump, sem pasta extraída; medir o rebuild incremental como meta de
   número (o MM3D relinkou em 32 s em 09/12).
 - **Não copiar:** a reescrita em si. No Switch, Rust é alvo tier 3, e o deko3d e a libnx não têm bindings
